@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation Management Exam - Edo Quiz Hub</title>
+    <style>
+        /* Custom Fonts and Reset */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #007bff;      /* Blue for primary action */
+            --secondary-color: #28a745;    /* Green for success */
+            --danger-color: #dc3545;       /* Red for errors/alerts */
+            --bg-color: #f8f9fa;          /* Light gray background */
+            --card-color: #ffffff;        /* White card background */
+            --text-color: #343a40;         /* Dark gray text */
+            --border-color: #e9ecef;       /* Light border */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 2.5em;
+        }
+
+        header h2 {
+            color: var(--secondary-color);
+            font-size: 1.2em;
+            font-weight: 400;
+        }
+
+        /* Screen Management */
+        .screen {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-color);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Buttons */
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+            margin: 5px;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+        button:disabled {
+            background-color: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        #submit-btn {
+            background-color: var(--danger-color);
+            transition: background-color 0.3s ease;
+        }
+
+        #submit-btn:hover:not(:disabled) {
+            background-color: #c82333;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Quiz Header (Timer & Progress) */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .timer {
+            font-weight: bold;
+            color: var(--danger-color);
+        }
+
+        /* Question Styling */
+        #question-container h4 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .options label {
+            display: block;
+            background: var(--bg-color);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid var(--border-color);
+        }
+
+        .options label:hover {
+            background: #e2e6ea;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        /* Navigation */
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Results Screen Styling */
+        #results-screen h3 {
+            text-align: center;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+        }
+
+        #review-container {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .review-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            background: #fff3cd; /* Light warning color */
+        }
+
+        .review-item.correct {
+            background: #d4edda; /* Light success color */
+            border: 1px solid #c3e6cb;
+        }
+
+        .review-item.incorrect {
+            background: #f8d7da; /* Light danger color */
+            border: 1px solid #f5c6cb;
+        }
+
+        .user-answer, .correct-answer {
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        .correct-answer {
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        .incorrect .user-answer {
+            color: var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Edo Quiz Hub</h1>
+        <h2>Operation Management Exam</h2>
+    </header>
+
+    <div id="start-screen" class="screen active">
+        <p>Welcome to your <strong>Operation Management Exam</strong> practice session.</p>
+        <p class="timer-info">You have <strong>30 minutes</strong> to complete <strong>60 randomly selected questions</strong>.</p>
+        <button id="start-quiz-btn">Start Quiz</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="quiz-header">
+            <div id="timer" class="timer">Time Remaining: 30:00</div>
+            <div id="progress" class="progress">Question 1/60</div>
+        </div>
+        
+        <div id="question-container"></div>
+
+        <div class="quiz-navigation">
+            <button id="prev-btn" disabled>Previous</button>
+            <button id="next-btn">Next</button>
+            <button id="submit-btn" class="hidden">Submit Exam</button>
+        </div>
+    </div>
+
+    <div id="results-screen" class="screen">
+        <h3>Exam Results</h3>
+        <p id="final-score"></p>
+        <p id="time-taken"></p>
+        <div id="review-container"></div>
+        <button onclick="window.location.reload()">Take Quiz Again</button>
+    </div>
+
+    <script>
+        // --- 1. ALL 70 QUESTIONS DATA ---
+        const allQuestionsPool = [
+            { q: "1. What is the primary role of Operations Management (OM)?", options: ["A. Maximizing sales revenue through promotional activities.", "B. Managing the financial assets and capital structure of the firm.", "C. Designing and managing the processes that transform inputs into products and services.", "D. Developing long-term corporate strategies for market penetration."], correct: "C" },
+            { q: "2. Which of the following is typically a primary input to the transformation process in a manufacturing firm?", options: ["A. Finished Goods", "B. Customer Feedback", "C. Profit", "D. Raw Materials and Labor"], correct: "D" },
+            { q: "3. Which characteristic is most typical of a service operation compared to a manufacturing operation?", options: ["A. Tangible, easily inventoried output", "B. Simultaneous production and consumption", "C. Low customer contact", "D. Quality measured objectively"], correct: "B" },
+            { q: "4. A company produces 100 units of product using 40 hours of labor. What is the single-factor labor productivity?", options: ["A. 4000 units/hr", "B. 2.5 units/hr", "C. 0.4 units/hr", "D. 140 units/hr"], correct: "B" },
+            { q: "5. In operations management, Multi-factor productivity is calculated as the ratio of outputs to what?", options: ["A. Labor input only", "B. The sum of all inputs in a single dollar value", "C. Total cost of overheads only", "D. Materials input only"], correct: "B" },
+            { q: "6. The term Operations Strategy primarily focuses on:", options: ["A. How the operations function will provide a competitive edge for the company.", "B. The daily scheduling of production tasks.", "C. Minimizing the purchase price of raw materials.", "D. Designing the company’s financial budget."], correct: "A" },
+            { q: "7. Which of the following is generally *not* considered a core competitive priority in Operations Management?", options: ["A. Cost", "B. Public Relations", "C. Quality", "D. Flexibility"], correct: "B" },
+            { q: "8. A customer-defined characteristic that a product or service must have to even be considered for purchase is a/an:", options: ["A. Order Winner", "B. Order Qualifier", "C. Core Competency", "D. Trade-off"], correct: "B" },
+            { q: "9. Which type of process is best suited for producing high-volume, highly standardized products with little to no variety, such as gasoline or cement?", options: ["A. Job Shop", "B. Batch Process", "C. Assembly Line", "D. Continuous Flow"], correct: "D" },
+            { q: "10. In the context of operations planning, what is the purpose of Break-Even Analysis?", options: ["A. To calculate the profit at any given volume level.", "B. To determine the volume of output where total revenue equals total cost.", "C. To set the optimal price for a new product.", "D. To select the best location for a new facility."], correct: "B" },
+            { q: "11. In capacity planning, Design Capacity is defined as:", options: ["A. The capacity a company expects to achieve given the current operating constraints.", "B. The maximum theoretical output rate of a system under ideal conditions.", "C. The actual output achieved over a specific period.", "D. The minimum output rate required to meet customer demand."], correct: "B" },
+            { q: "12. How is the Utilization rate calculated in capacity management?", options: ["A. Actual Output / Effective Capacity", "B. Design Capacity / Actual Output", "C. Effective Capacity / Design Capacity", "D. Actual Output / Design Capacity"], correct: "D" },
+            { q: "13. In a process flow, the operation that has the lowest effective capacity and limits the entire system's output is known as the:", options: ["A. Bottleneck", "B. Inventory Buffer", "C. Process Flow", "D. Lean Operation"], correct: "A" },
+            { q: "14. Which type of facility layout groups machines and equipment together based on the similar functions they perform, such as a 'milling' department or a 'drilling' department?", options: ["A. Product Layout", "B. Fixed-Position Layout", "C. Process Layout (Job Shop)", "D. Cellular Layout"], correct: "C" },
+            { q: "15. An Assembly Line used for mass-producing cars is an example of which type of layout?", options: ["A. Fixed-Position Layout", "B. Process Layout", "C. Product Layout (Repetitive)", "D. Hybrid Layout"], correct: "C" },
+            { q: "16. What is generally the most critical factor when selecting a location for a new manufacturing plant?", options: ["A. Proximity to high-end retail consumers", "B. Availability and cost of labor and raw materials", "C. Aesthetics of the surrounding landscape", "D. The reputation of the local school system"], correct: "B" },
+            { q: "17. Which of the following is the most important consideration for the location of a retail service business?", options: ["A. Minimizing the cost of raw materials and utilities", "B. Proximity to the customer and volume of traffic", "C. Ease of shipping heavy equipment overseas", "D. The maximum corporate tax rate"], correct: "B" },
+            { q: "18. Which qualitative forecasting method relies on the opinion of a group of experts who anonymously provide and refine their forecasts over several rounds of questioning?", options: ["A. Time Series Analysis", "B. Moving Average", "C. Delphi Technique", "D. Exponential Smoothing"], correct: "C" },
+            { q: "19. In forecasting, what does the abbreviation MAD stand for?", options: ["A. Maximum Absolute Difference", "B. Mean Absolute Deviation", "C. Moving Average Demand", "D. Median Average Distribution"], correct: "B" },
+            { q: "20. The project management technique used to identify the longest sequence of activities that must be completed on time to avoid delaying the entire project is known as the:", options: ["A. Economic Order Quantity (EOQ)", "B. Critical Path Method (CPM)", "C. Just-In-Time (JIT) System", "D. Total Quality Management (TQM)"], correct: "B" },
+            { q: "21. Which dimension of product quality refers to how well the product or service adheres to the design standards and specifications?", options: ["A. Reliability", "B. Durability", "C. Conformance", "D. Features"], correct: "C" },
+            { q: "22. What is the core philosophical principle of Total Quality Management (TQM)?", options: ["A. Focusing solely on external inspection and testing.", "B. Continuous improvement and meeting or exceeding customer expectations.", "C. Delegating all quality responsibility to a single Quality Control department.", "D. Reducing the workforce to lower labor costs and increase efficiency."], correct: "B" },
+            { q: "23. In the Six Sigma methodology for process improvement, what do the letters in the acronym DMAIC represent?", options: ["A. Define, Manage, Approve, Implement, Coordinate", "B. Design, Manufacture, Assemble, Inspect, Certify", "C. Deliver, Monitor, Adjust, Integrate, Close", "D. Define, Measure, Analyze, Improve, Control"], correct: "D" },
+            { q: "24. Which of the following represents an Appraisal Cost of quality?", options: ["A. Cost of a customer returning a defective product under warranty.", "B. Cost of materials scrapped due to a production error.", "C. Cost of training employees on new quality standards.", "D. Cost of inspecting incoming raw materials and finished goods."], correct: "D" },
+            { q: "25. Which of the following is an example of an External Failure Cost of quality?", options: ["A. The cost of a warranty claim or product liability lawsuit.", "B. The cost of reworking a component before it leaves the plant.", "C. The cost of developing a quality manual.", "D. The cost of a final inspection of the product."], correct: "A" },
+            { q: "26. In statistical process control (SPC), what is the primary purpose of a Control Chart?", options: ["A. To calculate the optimal inventory level for safety stock.", "B. To determine if a process is stable and operating within acceptable limits.", "C. To forecast the demand for the next quarter.", "D. To show the relationship between two different variables."], correct: "B" },
+            { q: "27. A variation in a process that is random, unavoidable, and inherent to the system is referred to as:", options: ["A. Assignable Variation", "B. Common Variation (or Natural Variation)", "C. Out-of-Control Variation", "D. Six Sigma Deviation"], correct: "B" },
+            { q: "28. Which quality control chart is typically used to monitor the proportion or percentage of defective items in a sample?", options: ["A. x-chart", "B. R-chart", "C. c-chart", "D. p-chart"], correct: "D" },
+            { q: "29. The quality tool that helps prioritize problems by graphically displaying causes in order of their decreasing frequency is known as a:", options: ["A. Scatter Diagram", "B. Control Chart", "C. Pareto Chart", "D. Process Flowchart"], correct: "C" },
+            { q: "30. The Japanese term for the philosophy of continuous improvement, which suggests that every process should be constantly reviewed and improved, is:", options: ["A. Poka-yoke", "B. Kaizen", "C. Kanban", "D. Jidoka"], correct: "B" },
+            { q: "31. Inventory held to protect against uncertainty in demand and/or supply during lead time is known as:", options: ["A. Cycle Stock", "B. Pipeline Inventory", "C. Safety Stock", "D. Anticipation Stock"], correct: "C" },
+            { q: "32. Which of the following is the primary component of Holding (or Carrying) Cost in inventory management?", options: ["A. The labor cost associated with placing an order.", "B. The opportunity cost of capital invested in the inventory.", "C. The cost of express shipping for an urgent order.", "D. The cost incurred when an item is out of stock (stockout)."], correct: "B" },
+            { q: "33. The Economic Order Quantity (EOQ) model is designed to find the optimal order size by balancing which two costs?", options: ["A. Purchase Cost and Shortage Cost", "B. Holding Cost and Ordering (or Setup) Cost", "C. Fixed Cost and Variable Cost", "D. Labor Cost and Material Cost"], correct: "B" },
+            { q: "34. The Reorder Point (ROP) formula typically calculates the inventory level at which an order should be placed, based on what critical input values?", options: ["A. Annual Demand and Unit Cost", "B. Daily Demand (or Usage Rate) and Lead Time", "C. Ordering Cost and Holding Cost", "D. Maximum Stock Level and Minimum Stock Level"], correct: "B" },
+            { q: "35. In ABC Inventory Analysis, which category of items typically accounts for a large percentage of total dollar usage but a small percentage of total inventory items?", options: ["A. C-Items", "B. B-Items", "C. A-Items", "D. D-Items"], correct: "C" },
+            { q: "36. Which of the following is an example of independent demand?", options: ["A. Raw materials for a product line.", "B. Finished consumer products (e.g., a specific brand of television).", "C. The component parts (e.g., screws, casings) needed for the television.", "D. Sub-assemblies required for a main product."], correct: "B" },
+            { q: "37. Which system is most appropriate for managing dependent demand items?", options: ["A. Economic Order Quantity (EOQ)", "B. Reorder Point (ROP)", "C. Material Requirements Planning (MRP)", "D. Kanban System"], correct: "C" },
+            { q: "38. Which of the following is *not* a primary input to a Material Requirements Planning (MRP) system?", options: ["A. Master Production Schedule (MPS)", "B. Bill of Materials (BOM)", "C. Customer Satisfaction Surveys", "D. Inventory Records File"], correct: "C" },
+            { q: "39. The philosophy that focuses on the elimination of all types of waste (muda) in a process and strives for a continuous flow is known as:", options: ["A. Mass Production", "B. Six Sigma", "C. Lean Operations (or Just-In-Time)", "D. Total Quality Management (TQM)"], correct: "C" },
+            { q: "40. In a Lean/JIT system, what is the function of a Kanban?", options: ["A. A sophisticated forecasting model for future demand.", "B. A card or signal that authorizes the production or movement of a container of materials.", "C. A quality inspection checklist for the final product.", "D. A long-term strategic plan for facility location."], correct: "B" },
+            { q: "41. The sequence of organizations—their facilities, functions, and activities—that are involved in producing and delivering a product or service is the:", options: ["A. Value Chain", "B. Supply Chain", "C. Distribution Channel", "D. Logistics Network"], correct: "B" },
+            { q: "42. What is the primary goal of modern Supply Chain Management (SCM)?", options: ["A. To minimize the purchase price of raw materials only.", "B. To achieve maximum visibility and eliminate all inventory.", "C. To match supply to demand as efficiently and cost-effectively as possible.", "D. To maximize the number of external suppliers to increase competition."], correct: "C" },
+            { q: "43. The phenomenon where the variability in demand increases as you move up the supply chain from the final customer to the upstream suppliers is called the:", options: ["A. Ripple Effect", "B. Bullwhip Effect", "C. Multiplier Effect", "D. Forward Integration"], correct: "B" },
+            { q: "44. The decision to transfer an internal business function or process (e.g., manufacturing, IT, logistics) to an external third-party supplier is called:", options: ["A. Vertical Integration", "B. Insourcing", "C. Outsourcing", "D. Backsourcing"], correct: "C" },
+            { q: "45. The process of planning the production levels, staffing, inventory, and other resources over an intermediate time horizon (3-18 months) is called:", options: ["A. Master Production Scheduling", "B. Aggregate Planning", "C. Rough-Cut Capacity Planning", "D. Line Balancing"], correct: "B" },
+            { q: "46. The process of breaking down an aggregate plan into a more specific, detailed plan for individual products and time periods is called:", options: ["A. Forecasting", "B. Disaggregation (or Master Production Scheduling)", "C. Capacity Requirements Planning", "D. Sequencing"], correct: "B" },
+            { q: "47. What is the defining characteristic of a Level strategy in aggregate planning?", options: ["A. Matching production exactly to demand each period.", "B. Maintaining a constant output rate and workforce level.", "C. Constantly changing prices to match demand fluctuations.", "D. Outsourcing all production during peak seasons."], correct: "B" },
+            { q: "48. What is the defining characteristic of a Chase strategy in aggregate planning?", options: ["A. Keeping inventory levels constant.", "B. Adjusting production capacity/workforce to match demand.", "C. Focusing only on minimizing material cost.", "D. Using overtime extensively as a primary resource."], correct: "B" },
+            { q: "49. The hierarchical breakdown of a project into smaller, more manageable tasks or deliverables is called the:", options: ["A. Critical Path Method (CPM)", "B. Work Breakdown Structure (WBS)", "C. Gantt Chart", "D. Responsibility Assignment Matrix (RAM)"], correct: "B" },
+            { q: "50. An operations manager's decision to use a cheaper, less environmentally friendly process is a primary concern related to which aspect of OM?", options: ["A. Quality", "B. Flexibility", "C. Forecasting", "D. Ethics and Sustainability"], correct: "D" },
+            { q: "51. What does the Break-Even Point (BEP) represent in terms of production volume?", options: ["A. The volume at which Total Revenue is maximized.", "B. The volume required to cover all fixed costs but no variable costs.", "C. The minimum output volume needed for total revenue to exactly equal total costs.", "D. The maximum capacity of the operation given current constraints."], correct: "C" },
+            { q: "52. Which mathematical relationship defines the break-even point (BE) in units?", options: ["A. BE = Total Cost /Unit Price", "B. BE = Fixed Costs/Unit Price+ Variable Cost per Unit", "C. BE = Variable Costs/ Unit Price - Fixed Costs", "D. BE = Fixed Costs/(Unit Price - Variable Cost per Unit)"], correct: "D" },
+            { q: "53. A firm has annual fixed costs of ₦150,000, a selling price of ₦25 per unit, and a variable cost of ₦10 per unit. What is the break-even quantity (BE) in units?", options: ["A. 15,000 units", "B. 6,000 units", "C. 10,000 units", "D. 3,750 units"], correct: "C" },
+            { q: "54. How is the Break-Even Point in Naira calculated, assuming constant costs and prices?", options: ["A. BE = Fixed Costs × Contribution Margin Ratio", "B. BE = Total Variable Costs/Price", "C. BE = Fixed Costs / (1 - Variable Cost per Unit/Price)", "D. BE = Fixed Costs - Total Variable Costs"], correct: "C" },
+            { q: "55. Which of the following is an example of a fixed cost in an operations management context?", options: ["A. The cost of direct labor wages paid per product assembled.", "B. The cost of raw materials used for each unit of output.", "C. The annual rent for the manufacturing facility.", "D. The commission paid to salespeople based on units sold."], correct: "C" },
+            { q: "56. If a company's fixed costs increase, what effect does this have on the break-even point, assuming all other factors remain constant?", options: ["A. The break-even point decreases.", "B. The break-even point remains unchanged.", "C. The break-even point increases.", "D. The break-even point is no longer calculable."], correct: "C" },
+            { q: "57. If the variable cost per unit decreases, what is the immediate effect on the contribution margin per unit and the break-even point", options: ["A. Contribution margin decreases, BEP increases.", "B. Contribution margin increases, BEP remains unchanged.", "C. Contribution margin decreases, BEP decreases.", "D. Contribution margin increases, BEP decreases."], correct: "D" },
+            { q: "58. The difference between total revenue and total variable costs is known as the:", options: ["A. Net Profit", "B. Total Fixed Costs", "C. Contribution Margin", "D. Operating Leverage"], correct: "C" },
+            { q: "59. The formula for calculating the required volume (Q) to achieve a Target Profit (P) is:", options: ["A. Q = Variable Costs + P/Unit Price", "B. Q = (Fixed Costs + P) / (Unit Price - Variable Cost per Unit)", "C. Q = P - Fixed Costs/Unit Price", "D. Q = Fixed Costs/Unit Price + P"], correct: "B" },
+            { q: "60. A company wants to earn an annual profit of ₦45,000. If Fixed Costs are ₦150,000, Price is ₦25, and Variable Cost is ₦10, what is the required volume (Q)?", options: ["A. 15,000 units", "B. 13,000 units", "C. 19,500 units", "D. 10,000 units"], correct: "B" },
+            { q: "61. In a break-even chart, the total revenue line starts at the origin (0, 0) because:", options: ["A. Fixed costs must be paid even if no units are sold.", "B. The variable costs increase with production volume.", "C. Revenue is directly proportional to the volume of sales, and no sales means zero revenue.", "D. The break-even point is at the intersection of the Total Revenue and Total Cost lines."], correct: "C" },
+            { q: "62. What is the primary operational insight gained from performing break-even analysis?", options: ["A. The optimal production schedule for a multi-product facility.", "B. The total cash flow and return on investment over a 5-year period.", "C. The minimum level of sales activity required to prevent losses.", "D. The cost of transporting raw materials from suppliers."], correct: "C" },
+            { q: "63. One of the key assumptions of basic break-even analysis is that:", options: ["A. The sales mix in a multi-product environment is constantly changing.", "B. Costs and revenue functions are linear over the relevant range of volume.", "C. The analysis must be conducted over a period of at least five years.", "D. Inventory levels must always be zero."], correct: "B" },
+            { q: "64. When performing a multi-product break-even analysis, what is typically assumed to remain constant?", options: ["A. The total dollar amount of variable costs.", "B. The cost of labor for each product.", "C. The sales mix (the proportion of each product sold).", "D. The price elasticity of demand for all products."], correct: "C" },
+            { q: "65. A new process requires an initial investment (Fixed Cost) of ₦1,000,000. The Variable Cost is ₦5 per unit, and the selling Price is ₦15 per unit. What is the break-even point in revenue naira (₦)", options: ["A. ₦1,500,000", "B. ₦100,000", "C. ₦2,000,000", "D. ₦666,667"], correct: "A" },
+            { q: "66. In a break-even chart, the area to the right of the break-even point but below the Total Revenue line represents:", options: ["A. Fixed Costs", "B. Total Variable Costs", "C. Loss/Deficit", "D. Profit/Surplus"], correct: "D" },
+            { q: "67. If a company's selling price per unit increases, how does this affect the contribution margin and the break-even point", options: ["A. Contribution margin decreases, BEP increases.", "B. Contribution margin remains the same, BEP increases.", "C. Contribution margin increases, BEP decreases.", "D. Contribution margin increases, BEP increases."], correct: "C" },
+            { q: "68. In operations management, break-even analysis is most useful for what type of decision?", options: ["A. Long-term strategic decisions, such as market entry.", "B. Capacity expansion decisions (Make-or-Buy analysis).", "C. Daily scheduling and job prioritization.", "D. Determining the optimal safety stock level."], correct: "B" },
+            { q: "69. If Fixed Costs are ₦100,000, Variable Cost is ₦20 per unit, and the required volume to break even is 5,000 units, what must the selling price per unit be?", options: ["A. ₦30", "B. ₦40", "C. ₦20", "D. ₦15"], correct: "B" },
+            { q: "70. Analyzing how the break-even point changes when there is a potential fluctuation in selling price, variable costs, or fixed costs is referred to as:", options: ["A. Economic Order Quantity (EOQ) Modeling", "B. Process Mapping", "C. Sensitivity Analysis (What-If Analysis)", "D. Master Production Scheduling (MPS)"], correct: "C" }
+        ];
+
+        // --- 2. GLOBAL VARIABLES ---
+        let shuffledQuestions = [];
+        let userAnswers = {};
+        let currentQuestionIndex = 0;
+        const quizQuestionCount = 60; // We will select 60 out of 70
+        const totalTimeInSeconds = 30 * 60; // 30 minutes
+        let timeRemaining = totalTimeInSeconds;
+        let timerInterval;
+
+        // --- 3. DOM ELEMENTS ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const timerDisplay = document.getElementById('timer');
+        const progressDisplay = document.getElementById('progress');
+
+        // --- 4. CORE FUNCTIONS ---
+
+        /** Shuffles an array (Fisher-Yates algorithm) */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        /** Starts the quiz: selects 60 random questions, shuffles, starts timer, and displays the first question. */
+        function startQuiz() {
+            // 1. Setup Screens
+            startScreen.classList.remove('active');
+            quizScreen.classList.add('active');
+
+            // 2. Select 60 Random Questions and Shuffle
+            let tempPool = [...allQuestionsPool];
+            shuffleArray(tempPool);
+            shuffledQuestions = tempPool.slice(0, quizQuestionCount);
+
+            userAnswers = {};
+            currentQuestionIndex = 0;
+            timeRemaining = totalTimeInSeconds;
+            submitBtn.classList.add('hidden');
+
+            // 3. Start Timer
+            startTimer();
+            
+            // 4. Load First Question
+            loadQuestion(currentQuestionIndex);
+            updateNavigation();
+            checkSubmitButtonStatus();
+        }
+
+        /** Starts and manages the 30-minute countdown timer. */
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                
+                timerDisplay.textContent = `Time Remaining: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Timer-based Submission Logic (15 minutes remaining)
+                const halfTimeInSeconds = 15 * 60;
+                if (timeRemaining === halfTimeInSeconds) {
+                    submitBtn.classList.remove('hidden');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = "TIME'S UP!";
+                    handleSubmit();
+                }
+            }, 1000);
+        }
+
+        /** Loads the question at a specific index. */
+        function loadQuestion(index) {
+            const questionData = shuffledQuestions[index];
+            const questionNumber = index + 1;
+            const optionsHtml = questionData.options.map((option, i) => {
+                const optionLetter = option.charAt(0);
+                const isChecked = userAnswers[index] === optionLetter ? 'checked' : '';
+                
+                return `
+                    <label>
+                        <input type="radio" name="q${index}" value="${optionLetter}" ${isChecked} data-index="${index}">
+                        ${option.substring(2).trim()}
+                    </label>
+                `;
+            }).join('');
+            
+            questionContainer.innerHTML = `
+                <h4>${questionNumber}. ${questionData.q.substring(questionData.q.indexOf('.') + 1).trim()}</h4>
+                <div class="options">${optionsHtml}</div>
+            `;
+
+            progressDisplay.textContent = `Question ${questionNumber}/${quizQuestionCount}`;
+            
+            // Attach event listeners to radio buttons
+            document.querySelectorAll(`input[name="q${index}"]`).forEach(input => {
+                input.addEventListener('change', saveAnswer);
+            });
+
+            updateNavigation();
+        }
+
+        /** Saves the user's selected answer and updates the submit status. */
+        function saveAnswer(event) {
+            const questionIndex = parseInt(event.target.dataset.index);
+            const answer = event.target.value;
+            userAnswers[questionIndex] = answer;
+            
+            checkSubmitButtonStatus();
+        }
+
+        /** Handles navigation buttons and their enabled/disabled states. */
+        function updateNavigation() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = currentQuestionIndex === quizQuestionCount - 1;
+        }
+
+        /** Checks the submission conditions and displays the Submit button if met. */
+        function checkSubmitButtonStatus() {
+            const answeredCount = Object.keys(userAnswers).length;
+            
+            // Submission Condition: 50 questions answered
+            if (answeredCount >= quizQuestionCount - 10) {
+                submitBtn.classList.remove('hidden');
+            }
+        }
+
+        /** Displays the next question. */
+        function handleNext() {
+            if (currentQuestionIndex < quizQuestionCount - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        /** Displays the previous question. */
+        function handlePrev() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        /** Calculates and displays the final results. */
+        function handleSubmit() {
+            clearInterval(timerInterval);
+            let score = 0;
+            const reviewHtml = [];
+            const timeElapsed = totalTimeInSeconds - timeRemaining;
+            const finalMinutes = Math.floor(timeElapsed / 60);
+            const finalSeconds = timeElapsed % 60;
+            
+            // Calculate Score and prepare review
+            shuffledQuestions.forEach((qData, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === qData.correct;
+                
+                if (isCorrect) {
+                    score++;
+                }
+                
+                const correctAnswerOption = qData.options.find(opt => opt.startsWith(qData.correct));
+                const userAnswerOption = userAnswer ? qData.options.find(opt => opt.startsWith(userAnswer)) : null;
+                
+                reviewHtml.push(`
+                    <div class="review-item ${isCorrect ? 'correct' : 'incorrect'}">
+                        <p><strong>Question ${index + 1}:</strong> ${qData.q.substring(qData.q.indexOf('.') + 1).trim()}</p>
+                        <p class="user-answer">Your Answer: ${userAnswerOption ? userAnswerOption.substring(2).trim() : 'Not answered'}</p>
+                        <p class="correct-answer">Correct Answer: ${correctAnswerOption.substring(2).trim()}</p>
+                    </div>
+                `);
+            });
+            
+            // Show Results
+            quizScreen.classList.remove('active');
+            resultsScreen.classList.add('active');
+            
+            document.getElementById('final-score').textContent = `Your Score: ${score} out of ${quizQuestionCount} (${((score / quizQuestionCount) * 100).toFixed(2)}%)`;
+            document.getElementById('time-taken').textContent = `Time Taken: ${finalMinutes} minutes and ${finalSeconds} seconds`;
+            document.getElementById('review-container').innerHTML = reviewHtml.join('');
+        }
+
+        // --- 5. EVENT LISTENERS ---
+        startQuizBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', handleNext);
+        prevBtn.addEventListener('click', handlePrev);
+        submitBtn.addEventListener('click', handleSubmit);
+    </script>
+</body>
+</html>
